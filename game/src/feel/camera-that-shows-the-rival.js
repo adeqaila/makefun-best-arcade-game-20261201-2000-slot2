@@ -19,5 +19,5 @@ export function cameraFor(player, ahead, behind, frame) {
 export function rivalGapLabel(player, rival) {
   if (!rival) return '';
   const gap = (rival.s - player.s + TRACK_LENGTH) % TRACK_LENGTH;
-  return Math.round(gap) + ' m';
+  return Math.round(gap / 10) + ' m';
 }
