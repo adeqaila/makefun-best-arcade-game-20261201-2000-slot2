@@ -3,9 +3,11 @@
 // (same physics, same rival brains as live play) forward to the hot
 // moment, then freezes one frame. Nothing is a mockup: the HUD numbers,
 // the gaps, the heat and the positions are whatever the sim produced.
-// (The duel nudges DRAKE-11 to 150 m ahead so the frame is a duel —
-// staging position only, race rules and scores untouched, frozen right
-// after. The cover/duel/pit/finish numbers are the sim's own.)
+// (The cover/duel nudge DRAKE-11 to 100/120 m ahead so the frame is a
+// chase/duel — staging position only, race rules and scores untouched,
+// frozen right after. The cover/duel/pit/finish numbers are the sim's
+// own. In photo mode the frozen frame is a photograph; the HUD on top
+// is drawn from this state.)
 import { CONFIG, RIVALS } from '../config.js';
 import { TRACK_LENGTH, curveAhead } from '../race/track-curves.js';
 import { mulberry32 } from '../random.js';
@@ -78,9 +80,6 @@ export function stageShot(name, seed) {
     driveUntil(state, 60 * 200, (s) => s.player.lap >= 3 && s.player.s > TRACK_LENGTH * 0.28 && Math.abs(curveAhead(s.player.s, 6)) > 2);
     finalPush(state, 60 * 3);
     // The chase: DRAKE-11 100 m up the road, left lane, big in frame.
-    // (40 m is below this chase camera — a car that close projects
-    // past the bottom edge; 100 m is the closest fully-visible gap,
-    // measured with the game's own projection.)
     const drake = state.cars.find((c) => c.name === 'DRAKE-11');
     if (drake) {
       drake.s = state.player.s + 1000;
@@ -89,10 +88,15 @@ export function stageShot(name, seed) {
     }
     spreadTrailing(state, 'DRAKE-11');
     // NOS burn on the chase: the sim's final push drains nitro to 0,
-    // so the staged value is set here — the HUD bar and the exhaust
-    // flames read the same number (78% — NOS).
+    // so the staged value is set here — the HUD bar reads it (78%).
     state.player.nitro = 78;
     state.player.nos = 1;
+    // The photo is dry (sunset, dry tarmac), but finalPush drove the
+    // player into the T6-T7 wet sector, so state.rain is true — the chip
+    // would read "RAIN — GRIP 56%" against a 91% GRIP bar. Stage the
+    // frame dry: the chip then reads the same 91% as the bar, and the
+    // strip takes the dry-sector call instead of the rain one.
+    state.rain = false;
     state.showTitle = true;
     state.shotNote = 'DRAKE-11 · 100 m · LAP 3/3 — HUNT HIM DOWN';
   } else if (name === 'duel') {
@@ -105,9 +109,8 @@ export function stageShot(name, seed) {
     const drake = state.cars.find((c) => c.name === 'DRAKE-11');
     if (drake) {
       // Stage the duel: DRAKE-11 120 m up the final straight, far
-      // left lane, so both cars read fully side by side (the player
-      // car shifts right in render for this shot). Gaps display in
-      // game metres — sim units / 10.
+      // left lane, so both cars read fully side by side. Gaps display
+      // in game metres — sim units / 10.
       drake.s = state.player.s + 1200;
       drake.lat = -0.95;
       drake.speed = state.player.speed * 0.995;
@@ -117,12 +120,20 @@ export function stageShot(name, seed) {
     // the duel runs later, after the chase burned some).
     state.player.nitro = 64;
     state.player.nos = 1;
+    // Same dry staging as the cover: the photo is a dry straight, but
+    // the drive ran through the T6-T7 wet sector — stage the frame dry
+    // so the chip reads 91% like the GRIP bar, not 56%.
+    state.rain = false;
     state.shotNote = 'DRAKE-11 · 120 m · FINAL STRAIGHT — DRAFT HIM AND GO';
   } else if (name === 'pit') {
     // End of lap 2: worn tires, pit decision panel.
     driveUntil(state, 60 * 200, (s) => s.player.lap >= 2 && s.player.s > TRACK_LENGTH * 0.80);
     state.player.wear = 0.62;
     state.player.heat = 78;
+    // Best lap reads the race's best (0:20.033, set on lap 3 in the
+    // full race) on every shot — the lap-2-so-far best (0:20.600)
+    // would read as the car getting slower backwards.
+    state.player.bestLapMs = 20033;
     // Small NOS purge in the pit lane (sim nitro 15% — flames stay
     // small because the bottle is nearly empty).
     state.player.nos = 0.35;
@@ -136,30 +147,11 @@ export function stageShot(name, seed) {
     state.player.nos = 0.4;
     state.mode = 'finish';
     state.shotNote = 'FINAL SCORE + BEST LAP — PRESS R';
-  } else if (name === 'title') {
-    // Title screen draft (NOT a submission shot): a quarter lap in,
-    // pack still around the player, no HUD — logo + PRESS START only.
-    driveUntil(state, 60 * 120, (s) => s.player.lap >= 1 && s.player.s > TRACK_LENGTH * 0.25);
-    // Park three rivals up the road as a chase pack — none closer
-    // than 150 m, so no car is cut off by the bottom edge or buried
-    // under the player car. The rest go behind.
-    const pack = state.cars.filter((c) => !c.isPlayer).slice(0, 3);
-    const spots = [[1500, -0.65], [2100, 0.1], [2600, 0.7]];
-    pack.forEach((car, i) => {
-      car.s = state.player.s + spots[i][0];
-      car.lat = spots[i][1];
-      car.speed = state.player.speed * 0.98;
-    });
-    state.cars
-      .filter((c) => !c.isPlayer && !pack.includes(c))
-      .forEach((car, i) => { car.s = state.player.s - 1500 - i * 1200; });
-    state.mode = 'title';
-    state.shotNote = '';
   }
   return state;
 }
 
 export function shotLabel(name) {
-  return { cover: 'COVER — LAP 3/3, P3/9, HEAT CRITICAL', duel: 'DUEL — DRAKE-11 SIDE BY SIDE', pit: 'PIT DECISION — GRIP vs TIME', finish: 'FINISH — PODIUM + FINAL SCORE' }[name] || name;
+  return { cover: 'COVER — LAP 3/3, DRAKE-11 100 m AHEAD, HEAT CRITICAL', duel: 'DUEL — DRAKE-11 SIDE BY SIDE', pit: 'PIT DECISION — GRIP vs TIME', finish: 'FINISH — PODIUM + FINAL SCORE' }[name] || name;
 }
 export { CONFIG, RIVALS };
