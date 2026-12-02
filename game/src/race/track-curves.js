@@ -1,7 +1,8 @@
 // SUNSET RIDGE — the track. A loop of segments with a curve, an
-// elevation and a surface each; the renderer projects them, the sim
-// reads them for grip. Two rain sectors (T7 and the back straight)
-// drop grip to 62% and turn on the spray.
+// elevation and a surface each; the sim reads them for grip, and the
+// photo scenes are staged on its corners and straights. Two rain
+// sectors (T7 and the back straight) drop grip to 62% and turn on
+// the spray.
 import { CONFIG } from '../config.js';
 
 const SEG = CONFIG.segmentLength;

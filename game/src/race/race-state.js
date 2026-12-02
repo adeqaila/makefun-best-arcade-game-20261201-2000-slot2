@@ -7,9 +7,9 @@ import { TRACK_LENGTH, curveAhead, isWet, segmentAt } from './track-curves.js';
 import { mulberry32 } from '../random.js';
 import { rivalInput } from './rival-brains-each-with-a-weakness.js';
 
-export function makeCar(name, color, dark, skill, isPlayer, s, lat) {
+export function makeCar(name, color, dark, skill, isPlayer, s, lat, weakness, counter) {
   return {
-    name, color, dark, skill, isPlayer,
+    name, color, dark, skill, isPlayer, weakness: weakness || '', counter: counter || '',
     s, lat, speed: 0, heat: 35, wear: 0, nitro: 100, nos: 0,
     score: 0, lap: 1, bestLapMs: 0, lapStartMs: 0,
     finished: false, finishMs: 0, overtakes: 0, draftTime: 0,
@@ -23,9 +23,9 @@ export function createRaceState(seed) {
   // Player starts P9 (last) — every overtake is earned on screen.
   const grid = [...RIVALS];
   grid.forEach((r, i) => {
-    cars.push(makeCar(r.name, r.color, r.dark, r.skill, false, 600 - i * 260, (rng() - 0.5) * 1.1));
+    cars.push(makeCar(r.name, r.color, r.dark, r.skill, false, 600 - i * 260, (rng() - 0.5) * 1.1, r.weakness, r.counter));
   });
-  const player = makeCar('YOU', '#ff2e2e', '#8f0f0f', 1, true, -1600, 0);
+  const player = makeCar('YOU', '#ff2e2e', '#8f0f0f', 1, true, -1600, 0, '', '');
   cars.push(player);
   return {
     seed, cars, player,
