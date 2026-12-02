@@ -1,8 +1,8 @@
 # SLIPSTREAM 91 — chase-cam GT racer
 
 [![Arcade game](https://make.fun/badge/best-arcade-game-20261201-2000.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
-[![Rank](https://make.fun/badge/best-arcade-game-20261201-2000/adeqaila/makefun-best-arcade-game-20261201-2000-slot2-2d/rank.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
-[![Reward](https://make.fun/badge/best-arcade-game-20261201-2000/adeqaila/makefun-best-arcade-game-20261201-2000-slot2-2d/reward.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
+[![Rank](https://make.fun/badge/best-arcade-game-20261201-2000/adeqaila/makefun-best-arcade-game-20261201-2000-slot2/rank.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
+[![Reward](https://make.fun/badge/best-arcade-game-20261201-2000/adeqaila/makefun-best-arcade-game-20261201-2000-slot2/reward.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
 
 A chase-cam GT racer rendered entirely in 2D canvas — no WebGL, no external
 assets. You are the red-white #91 on Sunset Ridge, a 3-lap sunset race
